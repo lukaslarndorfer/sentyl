@@ -23,7 +23,7 @@ namespace Sentyl.Migrations
                     b.Property<long>("GuildId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<long>("ChannelId")
+                    b.Property<long?>("ChannelId")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("Enabled")

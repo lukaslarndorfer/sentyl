@@ -54,6 +54,19 @@ public sealed class DatabaseGuildConfigStoreTests : IDisposable
     }
 
     [Fact]
+    public async ValueTask UpsertAsync_WhenChannelIsNotSet_ThenGetAsyncReturnsNullChannel()
+    {
+        var config = CreateConfig(GuildId);
+        config.ChannelId = null;
+        await _store.UpsertAsync(config, TestContext.Current.CancellationToken);
+
+        var result = await _store.GetAsync(GuildId, TestContext.Current.CancellationToken);
+
+        result.Should().NotBeNull();
+        result.ChannelId.Should().BeNull();
+    }
+
+    [Fact]
     public async ValueTask GetEnabledAsync_ReturnsOnlyEnabledGuilds()
     {
         await _store.UpsertAsync(CreateConfig(GuildId, enabled: false), TestContext.Current.CancellationToken);
