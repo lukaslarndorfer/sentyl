@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
+using NetCord;
 using NetCord.Hosting.Gateway;
 using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
+using NetCord.Hosting.Services.ComponentInteractions;
+using NetCord.Services.ComponentInteractions;
 using Sentyl;
 using Sentyl.Discord;
 using Sentyl.Discord.Notifications;
@@ -62,7 +65,8 @@ builder.Services.AddHttpClient(UntisClientFactory.HttpClientName)
 builder.Services.ConfigurePersistence(builder.Environment.IsDevelopment());
 
 builder.Services.AddDiscordGateway()
-       .AddApplicationCommands();
+       .AddApplicationCommands()
+       .AddComponentInteractions<ModalInteraction, ModalInteractionContext>();
 
 builder.Services
        .AddDataProtection()
@@ -74,6 +78,7 @@ builder.Services.AddTransient<TimetablePoller>();
 
 builder.Services.AddSingleton<INotificationSender, DiscordNotificationSender>();
 builder.Services.AddSingleton<ITimetableStateStore, DatabaseTimetableStateStore>();
+builder.Services.AddSingleton<IGuildConfigStore, DatabaseGuildConfigStore>();
 builder.Services.AddSingleton<MasterDataProvider>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IUntisClientFactory, UntisClientFactory>();
