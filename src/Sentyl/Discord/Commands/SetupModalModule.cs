@@ -25,9 +25,7 @@ public class SetupModalModule(
             return;
         }
 
-        // the slash command's permission check does not apply to this handler, so it has to be checked again
-        if (Context.Interaction.User is not GuildInteractionUser { Permissions: var permissions }
-            || !permissions.HasFlag(Permissions.ManageGuild))
+        if (!ManageGuildCheck.HasManageGuild(Context.Interaction))
         {
             await ReplyAsync("You need the **Manage Server** permission to set up Sentyl.");
             return;
@@ -75,13 +73,19 @@ public class SetupModalModule(
 
             string reply = result switch
             {
-                UntisCredentialsCheck.Valid => "Logged in to Untis and saved your credentials.",
+                UntisCredentialsCheck.Valid => "Logged in to Untis and saved your credentials. Now choose the channel for notifications:",
                 UntisCredentialsCheck.InvalidCredentials => "Untis rejected the username or password. Please check them and run `/setup` again.",
                 UntisCredentialsCheck.SchoolNotFound => "Untis does not know this school. Use the value of `?school=` from your WebUntis URL and check the host.",
                 UntisCredentialsCheck.Unreachable => "Untis could not be reached right now. Nothing was saved, please try again later.",
                 _ => "Something unexpected happened. Nothing was saved, please try again later."
             };
-            await ReplyAsync(reply);
+            IEnumerable<IMessageComponentProperties>? components = null;
+            if (result == UntisCredentialsCheck.Valid)
+            {
+                components = [ChannelMenu.Create()];
+            }
+
+            await ReplyAsync(reply, components);
         }
         catch (Exception ex)
         {
@@ -90,10 +94,11 @@ public class SetupModalModule(
         }
     }
 
-    private Task ReplyAsync(string content) =>
+    private Task ReplyAsync(string content, IEnumerable<IMessageComponentProperties>? components = null) =>
         Context.Interaction.ModifyResponseAsync(message =>
         {
             message.Content = content;
             message.Flags = MessageFlags.Ephemeral;
+            message.Components = components;
         });
 }

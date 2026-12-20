@@ -66,7 +66,8 @@ builder.Services.ConfigurePersistence(builder.Environment.IsDevelopment());
 
 builder.Services.AddDiscordGateway()
        .AddApplicationCommands()
-       .AddComponentInteractions<ModalInteraction, ModalInteractionContext>();
+       .AddComponentInteractions<ModalInteraction, ModalInteractionContext>()
+       .AddComponentInteractions<ChannelMenuInteraction, ChannelMenuInteractionContext>();
 
 builder.Services
        .AddDataProtection()
